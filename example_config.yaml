@@ -1,0 +1,225 @@
+# =============================================================================
+# ifp_napoli.py — example configuration
+# =============================================================================
+#
+#   ./scripts/ifp_napoli.py poses.mol2 receptor.pdb example_config.yaml \
+#        -o out.interactions.csv -j 32
+#
+# Two sections, both optional:
+#
+#   thresholds:   geometric cutoffs. Anything you leave out keeps napoli's
+#                 DefaultInteractionConf value, so only list what you change.
+#   interactions: one entry = one binary column in the CSV.
+#
+# See examples/d4/d4_ifp.yaml for a real working multi-interaction config.
+# =============================================================================
+
+thresholds:
+
+  # ── Strong hydrogen bond ────────────────────────────────────────────────
+  # These five are the values the lab's conf.py already ships (jklyu's
+  # tightened H-bond); listed here so they are visible, not hidden in code.
+  hbond:
+    max_da_dist: 3.3     # D···A distance
+    max_ha_dist: 2.5     # H···A distance
+    min_dha_ang: 90      # D-H···A angle
+    min_har_ang: 90      # H···A-R angle
+    min_dar_ang: 90      # D···A-R angle
+
+  # ── Weak hydrogen bond (C-H···A) ────────────────────────────────────────
+  weak_hbond:
+    max_da_dist: 4.0
+    max_ha_dist: 3.0
+    min_dha_ang: 110
+    min_har_ang: 90
+    min_dar_ang: 90
+
+  # ── Weak H-bond to an aromatic ring (D-H···π) ───────────────────────────
+  weak_hbond_pi:
+    max_dc_dist: 4.5     # D···ring centroid
+    max_hc_dist: 3.5     # H···ring centroid
+    min_dhc_ang: 120
+    max_disp_ang: 40     # displacement from the ring normal
+
+  ionic:
+    max_dist_attract: 4.0
+    max_dist_repuls: 6.0   # opposite-sign pairs -> "Repulsive"
+
+  # ── Aromatic stacking ───────────────────────────────────────────────────
+  # The nine sub-types (face-to-face, edge-to-slope, displaced-*, ...) are
+  # classified from these angles; a `pi_stacking` column fires on any of them.
+  pi_stacking:
+    max_cc_dist: 6.0           # centroid···centroid
+    min_dihed_ang_slope: 30    # ring-plane dihedral: slope band
+    max_dihed_ang_slope: 60
+    min_disp_ang_offset: 30    # displacement band that counts as "displaced"
+    max_disp_ang_offset: 60
+
+  amide_pi:
+    max_cc_dist: 4.5
+    max_dihed_ang: 30
+    max_disp_ang: 30
+
+  cation_pi:
+    max_dist: 6.0        # cation ··· ring centroid
+
+  hydrophobic:
+    max_dist: 4.5
+    # Leave these at 1. napoli applies them per ATOM, not per hydrophobic
+    # surface: the surface ("island") merging happens only after the
+    # interactions are calculated, for presentation. Any value above 1
+    # therefore switches hydrophobic contacts off entirely, in the old engine
+    # and in this one.
+    min_surf_size: 1
+    min_inter_atom_in_surf: 1
+
+  # ── Halogen bond, C-X···A-R ─────────────────────────────────────────────
+  halogen_bond:
+    max_xa_dist: 4.0     # X···A (single-atom acceptor)
+    max_xc_dist: 4.5     # X···centroid (aromatic acceptor -> "Halogen-pi")
+    min_cxa_ang: 120     # sigma-hole direction
+    min_xar_ang: 80
+    max_disp_ang: 60
+
+  # ── Chalcogen bond, R-Y···A-N ───────────────────────────────────────────
+  chalcogen_bond:
+    max_ya_dist: 4.0
+    max_yc_dist: 4.5
+    min_rya_ang: 120
+    min_yan_ang: 80
+    max_disp_ang: 60
+
+  # ── Orthogonal multipolar (dipole–dipole), A-N···E-Y ────────────────────
+  multipolar:
+    max_ne_dist: 4.0
+    min_ney_ang: 70
+    max_ney_ang: 110
+    max_disp_ang: 40
+    min_an_ey_ang_ortho: 70      # -> "Orthogonal multipolar"
+    max_an_ey_ang_ortho: 110
+    max_an_ey_ang_para: 25       # -> "Parallel multipolar"
+    min_an_ey_ang_antipara: 155  # -> "Antiparallel multipolar"
+                                 # anything else -> "Tilted multipolar"
+
+  # ── Ion–multipole (ion–dipole), I···D-Y ─────────────────────────────────
+  ion_multipole:
+    max_id_dist: 4.5
+    min_idy_ang: 60
+    max_disp_ang: 40
+
+  # ── Van der Waals / clash / overlap ─────────────────────────────────────
+  # Classified from the sum of vdW radii plus these tolerances.
+  contact:
+    vdw_tolerance: 0.1
+    vdw_clash_tolerance: 0.6
+
+  proximal:
+    min_dist: 2.0
+    max_dist: 6.0
+
+# Neighbour-search radius. Nothing beyond this is even considered, so it must
+# stay above the largest distance cutoff above. Leave it alone unless you
+# loosen a cutoff past ~6 Å.
+boundary_cutoff: 6.2
+
+# Which H-bond definition counts a ligand donor/acceptor as "satisfied" for
+# the #_unstatisfied_* columns: hbond (strong H-bonds only, matching the
+# original napoli pipeline) or weak_hbond (strong + weak H-bonds).
+satisfaction_criteria: hbond
+
+# Optional explicit list of binding-site residues to perceive for accurate
+# unsatisfied counts when `interactions:` only lists a few target residues.
+# By default, the engine also auto-scans the first 200 poses (--pocket-sample).
+# pocket_residues: [A:11, A:12, A:13]
+
+# Display-only renaming for column headers, for receptors with AMBER
+# protonation names. Never affects which residue is matched.
+resname_aliases:
+  HID: HIS
+  HIE: HIS
+  HIP: HIS
+  ASH: ASP
+  GLH: GLU
+  CYX: CYS
+
+
+# =============================================================================
+# interactions
+# =============================================================================
+# Each entry becomes one 0/1 column, in this order.
+#
+#   type:     see the table below
+#   residue:  "A:13" (chain + number) or "13" (any chain)
+#   residues: a LIST, for one interaction type over many residues. Use
+#             `residue` or `residues`, not both.
+#   label:    optional column name. Without it the column is
+#             "<type>_<residue>", e.g. hbond_A:13.
+#   merge:    true  -> ONE column for the whole list, set when ANY of the
+#                      residues shows the interaction (a "pocket" column)
+#             false -> one column per residue
+#             If you leave it out: giving a plain label to a residue list means
+#             merge (one name, one column); a templated or absent label means
+#             one column per residue.
+#
+# Labels may contain placeholders, filled in after the receptor is read:
+#
+#   {res_key}  ASP-13      (residue name from the PDB + number, aliased above)
+#   {resname}  ASP
+#   {resnum}   13
+#   {chain}    A
+#   {residue}  A:13        (the string as written here)
+#   {type}     hbond
+#
+# Placeholders need a single residue to fill in, so they cannot be used on a
+# merged column. Duplicate column names are an error, not a mangled header.
+#
+# Valid types
+# -----------
+#   hbond            weak_hbond        weak_hbond_pi
+#   ionic            repulsive         hydrophobic
+#   pi_stacking      amide_pi          cation_pi
+#   halogen_bond     halogen_pi        chalcogen_bond      chalcogen_pi
+#   multipolar       ion_multipole
+#   vdw              vdw_clash         atom_overlap        contact   proximal
+#
+# ion_multipole sub-types can also be named individually:
+#   cation_nucleophile   anion_electrophile
+#   unfavorable_anion_nucleophile      unfavorable_cation_electrophile
+#
+# An unknown type is rejected at load time rather than silently producing a
+# column of zeros.
+#
+# pi_stacking, multipolar and ion_multipole are umbrella types: the column is
+# 1 if ANY of their sub-types fires on that residue.
+# =============================================================================
+
+interactions:
+  # One type over a whole list of residues. This is the usual form, naming
+  # columns identically to the old pipeline -- see examples/d4/d4_ifp.yaml.
+  - type: hbond
+    label: "Hydrogen bond/{res_key}"
+    residues: [A:11, A:12, A:13, A:14, A:15, A:43, A:44, A:46]
+
+  # A single residue, explicitly named
+  - type: hbond
+    residue: "A:359"
+    label: "Hydrogen bond/HIS-359"
+
+  # auto-named columns (hydrophobic_A:54, pi_stacking_A:43, ...)
+  - type: hydrophobic
+    residues: [A:54, A:57, A:104]
+
+  # ONE merged column: 1 if any of these residues makes the contact
+  - type: vdw
+    label: vdw_pocket
+    residues: [A:54, A:57, A:104, A:200, A:206]
+  - type: pi_stacking
+    residue: "A:43"
+  - type: cation_pi
+    residue: "A:43"
+  - type: halogen_bond
+    residue: "A:12"
+  - type: ionic
+    residue: "A:321"
+  - type: weak_hbond
+    residue: "A:13"

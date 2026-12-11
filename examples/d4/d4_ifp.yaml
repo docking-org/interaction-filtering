@@ -1,0 +1,59 @@
+# =============================================================================
+# Dopamine D4 receptor (PDB 5WIU; Lyu et al., Nature 566, 224-229, 2019)
+# Self-test configuration covering multiple interaction types.
+# =============================================================================
+
+satisfaction_criteria: hbond
+
+resname_aliases:
+  HID: HIS
+  HIE: HIS
+  HIP: HIS
+  ASH: ASP
+  GLH: GLU
+  CYX: CYS
+
+interactions:
+  # Canonical orthosteric salt bridge & H-bonds (old-pipeline header style)
+  - type: hbond
+    label: "Hydrogen bond/{res_key}"
+    residues: [A:115, A:185, A:196, A:414, A:438]
+
+  - type: ionic
+    label: "Ionic/{res_key}"
+    residue: "A:115"
+
+  # Weak H-bonds (C-H...A and D-H...pi)
+  - type: weak_hbond
+    residues: [A:115, A:185, A:196, A:438]
+
+  - type: weak_hbond_pi
+    residue: "A:414"
+
+  # Aromatic stacking & cation-pi
+  - type: pi_stacking
+    residues: [A:91, A:410, A:411, A:414]
+
+  - type: cation_pi
+    residues: [A:410, A:414]
+
+  # Hydrophobic & sigma-hole contacts
+  - type: hydrophobic
+    residues: [A:91, A:112, A:116, A:187, A:410, A:411]
+
+  - type: halogen_bond
+    residues: [A:115, A:120, A:196]
+
+  - type: chalcogen_bond
+    residues: [A:112, A:185]
+
+  # Individual + merged Van der Waals and proximal contacts
+  - type: vdw
+    residues: [A:115, A:410]
+
+  - type: vdw
+    label: vdw_hydrophobic_pocket
+    residues: [A:91, A:112, A:116, A:187, A:410, A:411]
+
+  - type: proximal
+    residue: "A:115"

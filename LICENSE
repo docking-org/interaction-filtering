@@ -19,3 +19,41 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+===============================================================================
+Third-Party Notices
+===============================================================================
+
+1. LUNA.fdef (and interaction criteria/thresholds)
+   Source: https://github.com/keiserlab/LUNA (luna/data/LUNA.fdef)
+   License: MIT License
+
+   Copyright (c) 2020 Alexandre Victor Fassio, Michael Keiser,
+   Rafaela Salgado Ferreira, Raquel Cardoso de Melo Minardi, and
+   The Regents of the University of California
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+2. Selected pharmacophore SMARTS rules within LUNA.fdef are adapted from RDKit
+   (https://www.rdkit.org/), licensed under the BSD 3-Clause License.
+
+3. Example dataset (examples/d4/)
+   Dopamine D4 receptor (PDB 5WIU) and docked poses from:
+   Lyu, J. et al. Ultra-large library docking for discovering new chemotypes.
+   Nature 566, 224-229 (2019).
