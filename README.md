@@ -1,6 +1,6 @@
-# ifp-napoli
+# Protein-ligand interaction filtering
 
-Protein–ligand interaction fingerprints for DOCK poses. A modern
+Protein–ligand interaction filtering for ligand poses. A modern
 re-implementation of the napoli/LUNA engine used by the old
 `ifp_interactions.py` pipeline: same chemistry, same thresholds, same output
 format — roughly a thousand times faster, and without several bugs that were
