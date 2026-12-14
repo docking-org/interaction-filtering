@@ -165,6 +165,10 @@ example_config.yaml    documented template
 examples/d4/           Dopamine D4 (Lyu et al., Nature 2019): receptor, 50 poses, config, expected CSV
 ```
 
+## Acknowledgments & Provenance
+
+This tool is a clean Python 3 re-implementation of the large-scale DOCK interaction-filtering pipeline originally built by **Jiankun Lyu** (Shoichet Lab, UCSF) on top of the **nAPOLI / LUNA** protein–ligand interaction engine developed by **Alexandre V. Fassio**, **Michael J. Keiser** (UCSF), **Rafaela S.Ferreira**, and **Raquel C. de Melo-Minardi** (UFMG). The pharmacophore SMARTS rules (`LUNA.fdef`) and geometric interaction definitions follow `keiserlab/LUNA` (MIT License), retaining Jiankun Lyu's tightened hydrogen-bond distance cutoffs (3.3 Å D···A, 2.5 Å H···A) used in Shoichet Lab large-library docking screens.
+
 ## License & Citations
 
 Released under the **MIT License** (see `LICENSE`). If you use this tool in published work, please cite LUNA / nAPOLI:
